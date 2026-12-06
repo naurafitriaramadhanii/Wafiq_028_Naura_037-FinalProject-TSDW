@@ -3,170 +3,289 @@
 **Proyek Akhir — Teknik Sampling dan Data Wrangling**  
 **Program Studi Sarjana Sains Data, Institut Teknologi Sepuluh Nopember (ITS)**
 
-Proyek ini menyusun alur kerja pengolahan data (*data wrangling*) yang dapat dijalankan ulang menggunakan dataset Spotify Genre. Tahapan yang dikerjakan meliputi pemahaman data, pemeriksaan kualitas data, pembersihan dan transformasi, integrasi data, validasi otomatis, analisis sensitivitas, serta analisis data eksploratif (EDA). Implementasi utama tersedia dalam notebook Jupyter.
+## Deskripsi Proyek
 
-> **Catatan ruang lingkup:** Dokumentasi ini disusun berdasarkan notebook yang diberikan. Notebook memuat pengerjaan Task A sampai Task E. Informasi yang belum dapat dipastikan dari notebook—seperti tautan Kaggle yang telah dipublikasikan, identitas resmi seluruh anggota, dan rincian kontribusi masing-masing anggota—tidak dibuat-buat dan perlu dilengkapi oleh kelompok.
+Proyek ini membahas proses pengolahan dan analisis data menggunakan dataset Spotify Genre. Dalam proyek ini, kami mencoba mengolah data dari kondisi awal hingga menjadi dataset yang lebih rapi dan siap digunakan untuk analisis.
+
+Proses yang dilakukan dimulai dari memahami isi dataset, mengecek kualitas data, membersihkan dan mengubah data, menggabungkan tabel, melakukan validasi, hingga membuat analisis data eksploratif atau *Exploratory Data Analysis* (EDA). Semua proses tersebut dikerjakan menggunakan Python melalui Jupyter Notebook.
+
+**Catatan:** README ini dibuat berdasarkan pengerjaan pada notebook yang diberikan, khususnya Task A sampai Task E. Beberapa informasi, seperti link Kaggle Notebook yang sudah dipublikasikan, NIM lengkap anggota, dan pembagian kontribusi setiap anggota, masih perlu dilengkapi dan dikonfirmasi oleh kelompok.
 
 ## 1. Tujuan Proyek
 
-Tujuan dari proyek ini adalah:
+Melalui proyek ini, kami memiliki beberapa tujuan, yaitu:
 
-1. Memahami struktur dataset Spotify, unit observasi, identitas data, serta karakteristik setiap variabel.
-2. Mengidentifikasi dan mendokumentasikan permasalahan kualitas data, seperti nilai hilang, data berulang, nilai tidak valid, pencilan, tipe data, dan ketidaksesuaian struktur.
-3. Menerapkan prosedur pembersihan dan transformasi data berdasarkan hasil pemeriksaan kualitas data.
-4. Membentuk tabel analisis pada tingkat lagu dengan mengintegrasikan dua tabel turunan.
-5. Menilai pengaruh beberapa pilihan prapemrosesan terhadap hasil ringkasan statistik.
-6. Menerapkan pemeriksaan validasi otomatis dan menguji agar alur kerja dapat dijalankan kembali dari data mentah.
-7. Mengeksplorasi hubungan antara popularitas lagu, karakteristik audio, genre playlist, dan durasi lagu.
+1. Memahami isi dataset Spotify, mulai dari jumlah data, jenis variabel, hingga hubungan antarvariabel.
+2. Mengetahui permasalahan yang terdapat pada data, seperti missing value, data duplikat, nilai yang tidak sesuai, pencilan, dan kesalahan tipe data.
+3. Membersihkan dan mengubah data agar lebih mudah digunakan untuk analisis.
+4. Menggabungkan dua tabel turunan menjadi satu dataset dengan informasi pada tingkat lagu.
+5. Membandingkan beberapa metode pengolahan data dan melihat pengaruhnya terhadap hasil analisis.
+6. Membuat validasi otomatis untuk memastikan data sudah sesuai dengan aturan yang ditentukan.
+7. Melakukan analisis untuk melihat hubungan antara popularitas lagu, karakteristik audio, genre playlist, dan durasi lagu.
 
 ## 2. Deskripsi Dataset
 
-### Sumber data
+### Sumber Data
 
-Proyek ini menggunakan **Spotify Genre Data** (`spotify_songs.csv`), yang dipilih dari daftar dataset untuk proyek akhir. Berdasarkan keterangan dalam notebook, data tersebut berasal dari proyek **TidyTuesday edisi Januari 2020**, yang mengumpulkan informasi melalui Spotify API.
+Dataset yang digunakan dalam proyek ini adalah **Spotify Genre Data** dengan nama file `spotify_songs.csv`. Dataset ini dipilih dari daftar dataset yang tersedia untuk pengerjaan proyek akhir.
 
-- Nama berkas data mentah: `spotify_songs.csv`
-- Jumlah berkas sumber: 1
-- Jumlah observasi: **32.833 baris**
-- Jumlah variabel: **23 kolom**
+Berdasarkan informasi pada notebook, dataset tersebut berasal dari proyek **TidyTuesday edisi Januari 2020**, yang mengumpulkan data menggunakan Spotify API.
+
+Berikut informasi singkat mengenai dataset:
+
+- Nama file: `spotify_songs.csv`
+- Jumlah file sumber: 1
+- Jumlah baris: **32.833**
+- Jumlah kolom: **23**
 - Jumlah lagu unik berdasarkan `track_id`: **28.356**
 - Jumlah playlist unik berdasarkan `playlist_id`: **471**
 - Jumlah album unik berdasarkan `track_album_id`: **22.545**
 
-Data mentah dipertahankan tanpa perubahan. Seluruh proses pembersihan dan transformasi dilakukan pada salinan data di dalam program, sedangkan hasil pengolahan disimpan secara terpisah.
+Selama proses pengerjaan, file dataset asli tetap disimpan dan tidak diubah secara langsung. Proses pembersihan maupun transformasi dilakukan pada salinan data agar data awal tetap bisa digunakan jika diperlukan.
 
-### Unit observasi
+### Unit Observasi
 
-Satu baris merepresentasikan **kemunculan satu lagu pada satu playlist dengan satu subgenre playlist tertentu**. Dengan demikian, `track_id` saja tidak dapat digunakan sebagai identitas unik untuk setiap baris. Kombinasi `track_id`, `playlist_id`, dan `playlist_subgenre` digunakan sebagai kunci pada tingkat baris.
+Satu baris pada dataset menunjukkan satu lagu yang terdapat dalam suatu playlist dengan subgenre playlist tertentu.
 
-Satu lagu dapat muncul di beberapa playlist. Oleh karena itu, apabila setiap baris langsung dihitung sebagai satu lagu, lagu yang muncul berulang kali akan memperoleh bobot lebih besar dalam analisis. Untuk menghindari hal tersebut, analisis utama juga menggunakan dataset terpisah yang berisi **satu baris untuk setiap lagu unik**.
+Artinya, satu lagu bisa muncul lebih dari satu kali karena lagu tersebut dapat dimasukkan ke beberapa playlist. Jadi, `track_id` saja belum cukup untuk membedakan setiap baris pada dataset.
 
-### Variabel utama
+Untuk membedakan setiap baris, digunakan kombinasi tiga variabel, yaitu `track_id`, `playlist_id`, dan `playlist_subgenre`.
 
-Dataset memuat identitas lagu, informasi album, informasi playlist, skor popularitas, tanggal rilis, dan karakteristik audio. Beberapa variabel penting dijelaskan berikut ini.
+Hal ini juga menjadi alasan mengapa kami membuat dataset khusus pada tingkat lagu. Dengan dataset tersebut, setiap lagu hanya dihitung satu kali sehingga hasil analisis tidak terlalu dipengaruhi oleh lagu yang muncul di banyak playlist.
 
-| Variabel | Deskripsi |
+### Variabel dalam Dataset
+
+Dataset Spotify Genre memiliki informasi mengenai lagu, artis, album, playlist, popularitas, serta karakteristik audio. Beberapa variabel yang digunakan dalam proyek ini antara lain:
+
+| Variabel | Keterangan |
 |---|---|
-| `track_id` | Identitas unik lagu pada Spotify |
+| `track_id` | ID unik setiap lagu di Spotify |
 | `track_name` | Judul lagu |
 | `track_artist` | Nama artis |
-| `track_popularity` | Skor popularitas Spotify (0–100) |
-| `track_album_release_date` | Tanggal rilis album, awalnya tersimpan sebagai teks |
-| `playlist_id` | Identitas playlist |
+| `track_popularity` | Skor popularitas lagu dari 0 sampai 100 |
+| `track_album_release_date` | Tanggal rilis album |
+| `playlist_id` | ID playlist |
 | `playlist_genre` | Genre playlist |
 | `playlist_subgenre` | Subgenre playlist |
-| `danceability` | Skor tingkat kecocokan lagu untuk berdansa |
-| `energy` | Skor intensitas dan aktivitas lagu |
+| `danceability` | Menggambarkan seberapa cocok lagu untuk aktivitas menari |
+| `energy` | Menggambarkan tingkat energi atau intensitas lagu |
 | `loudness` | Tingkat kekerasan suara rata-rata dalam dB |
-| `speechiness` | Skor keberadaan unsur ujaran dalam audio |
-| `acousticness` | Skor karakteristik akustik |
-| `instrumentalness` | Skor kemungkinan lagu bersifat instrumental |
-| `liveness` | Skor kemungkinan audio direkam secara langsung |
-| `valence` | Skor suasana positif atau ceria pada lagu |
-| `tempo` | Tempo lagu dalam BPM |
+| `speechiness` | Menggambarkan seberapa banyak unsur ujaran dalam audio |
+| `acousticness` | Menunjukkan karakteristik akustik suatu lagu |
+| `instrumentalness` | Menunjukkan kemungkinan lagu tidak memiliki vokal |
+| `liveness` | Menunjukkan kemungkinan audio berasal dari rekaman langsung |
+| `valence` | Menggambarkan suasana positif atau ceria pada lagu |
+| `tempo` | Kecepatan lagu dalam BPM |
 | `duration_ms` | Durasi lagu dalam milidetik |
 
-Notebook membentuk kamus data yang lebih lengkap untuk seluruh 23 variabel dan menyimpannya sebagai `output/data_dictionary.csv`.
+Selain variabel di atas, masih terdapat beberapa variabel lain yang dijelaskan lebih lengkap dalam file `output/data_dictionary.csv`.
 
 ## 3. Pertanyaan Analisis
 
-Analisis eksploratif dalam proyek ini diarahkan untuk menjawab tiga pertanyaan berikut.
+Dalam tahap EDA, kami menentukan tiga pertanyaan yang akan dijawab melalui analisis data.
 
 1. **Karakteristik audio:** Karakteristik audio apa yang memiliki hubungan paling kuat dengan popularitas lagu?
-2. **Genre playlist:** Genre playlist apa yang memiliki rata-rata popularitas tertinggi dan terendah?
-3. **Durasi lagu:** Apakah lagu dengan durasi lebih panjang cenderung memiliki popularitas yang lebih rendah?
+2. **Genre playlist:** Genre playlist apa yang memiliki rata-rata popularitas paling tinggi dan paling rendah?
+3. **Durasi lagu:** Apakah lagu yang memiliki durasi lebih panjang cenderung memiliki popularitas lebih rendah?
 
-Analisis yang dilakukan bersifat deskriptif dan eksploratif. Proyek ini tidak bertujuan membuktikan hubungan sebab-akibat maupun membangun model pembelajaran mesin prediktif.
+Analisis ini berfokus pada hubungan dan pola yang ditemukan dalam dataset. Jadi, hasilnya tidak digunakan untuk menyimpulkan hubungan sebab-akibat ataupun membuat model prediksi menggunakan machine learning.
 
-## 4. Metodologi
+## 4. Metodologi dan Proses Pengerjaan
 
-Alur pengerjaan mengikuti tahapan berikut.
+Pengerjaan proyek dibagi menjadi beberapa tahap sesuai dengan task yang telah ditentukan.
 
 ### Task A — Pengumpulan dan Pemahaman Data
 
-Berkas CSV dibaca dan diperiksa untuk mengetahui ukuran dataset, tipe variabel, identitas data, serta hubungan antarentitas. Notebook menjelaskan unit observasi dan memeriksa keunikan kandidat kunci data. Selain itu, dibuat kamus data, tiga pertanyaan analisis, dan diagram alur pengolahan data.
+Pada tahap pertama, kami membaca dataset menggunakan Python dan melakukan pemeriksaan awal untuk mengetahui ukuran data, tipe setiap variabel, serta isi dari masing-masing kolom.
+
+Kami juga memeriksa identitas data dan hubungan antarentitas untuk memahami bagaimana satu lagu dapat muncul pada beberapa playlist.
+
+Selain itu, pada tahap ini dibuat beberapa hal berikut:
+
+- Kamus data (*data dictionary*) untuk menjelaskan setiap variabel.
+- Penjelasan mengenai unit observasi dan kandidat kunci data.
+- Tiga pertanyaan yang akan dijawab melalui analisis.
+- Diagram alur yang menggambarkan tahapan pengolahan data.
 
 ### Task B — Pemeriksaan Kualitas Data
 
-Pemeriksaan dilakukan terhadap tujuh aspek kualitas data berikut.
+Setelah memahami struktur dataset, kami melakukan pengecekan untuk mengetahui apakah terdapat masalah pada data. Pemeriksaan dilakukan berdasarkan tujuh aspek berikut.
 
-- **Nilai hilang:** terdapat lima baris yang memiliki nilai hilang pada `track_name`, `track_artist`, dan `track_album_name`. Nilai-nilai tersebut muncul secara bersamaan dan tidak ditemukan baris lain yang dapat digunakan untuk memulihkan identitas lagu secara meyakinkan.
-- **Data duplikat dan kemunculan berulang:** tidak ditemukan baris yang sepenuhnya identik. Kemunculan `track_id` yang berulang merupakan kondisi yang wajar karena satu lagu dapat masuk ke beberapa playlist. Pasangan lagu dan playlist yang berulang juga dapat memiliki subgenre playlist berbeda. Dugaan penerbitan ulang dengan ID lagu berbeda tetap dipertahankan karena nilai popularitasnya dapat berbeda.
-- **Nilai tidak valid:** terdapat satu baris dengan `tempo = 0`. Baris tersebut merupakan skit atau sisipan audio berdurasi empat detik sehingga tempo tidak dapat diukur secara bermakna. Enam baris memiliki nilai loudness sedikit di atas 0 dB. Nilai tersebut ditinjau sebagai pengamatan tidak biasa dan tidak langsung dianggap sebagai kesalahan.
-- **Konsistensi kategori:** enam label genre dan 24 label subgenre telah memiliki format yang konsisten pada data mentah.
-- **Tipe data dan format tanggal:** `track_album_release_date` masih tersimpan sebagai teks dan memuat tanggal lengkap, format tahun-bulan, serta tahun saja. Variabel `key` dan `mode` berupa kode angka yang merepresentasikan kategori.
-- **Pencilan:** metode IQR diterapkan pada `duration_ms`, `tempo`, dan `loudness`. Durasi yang tidak biasa ditinjau lebih lanjut dan dipertahankan apabila merepresentasikan intro, interlude, skit, atau versi lagu berdurasi panjang yang masih valid.
-- **Nilai popularitas:** terdapat 2.703 baris (8,2%) dengan skor popularitas nol. Makna nilai nol tidak dapat dipastikan hanya dari dataset, sehingga pengamatan tersebut tetap dipertahankan dalam analisis utama.
+**1. Missing Value**
 
-Temuan dan keputusan penanganan dicatat dalam `output/quality_issue_log.csv`.
+Ditemukan lima baris yang memiliki nilai kosong pada kolom `track_name`, `track_artist`, dan `track_album_name`.
+
+Ketiga kolom tersebut kosong secara bersamaan. Kami tidak menemukan informasi lain yang cukup untuk memastikan identitas lagu pada baris tersebut. Oleh karena itu, kelima baris tersebut diputuskan untuk dihapus pada tahap pembersihan.
+
+**2. Data Duplikat dan Kemunculan Berulang**
+
+Dari hasil pemeriksaan, tidak ditemukan baris yang seluruh nilainya sama persis.
+
+Namun, terdapat beberapa `track_id` yang muncul lebih dari satu kali. Hal ini sebenarnya wajar karena satu lagu bisa dimasukkan ke beberapa playlist.
+
+Selain itu, pasangan lagu dan playlist juga bisa muncul dengan subgenre yang berbeda. Kemungkinan adanya lagu yang diterbitkan ulang dengan ID berbeda juga tetap dipertahankan karena informasi popularitasnya bisa saja berbeda.
+
+**3. Nilai yang Tidak Sesuai**
+
+Ditemukan satu baris dengan nilai `tempo = 0`. Setelah diperiksa, baris tersebut merupakan skit atau sisipan audio dengan durasi empat detik. Karena tempo tidak dapat diukur secara bermakna pada data tersebut, baris ini dihapus.
+
+Selain itu, terdapat enam baris dengan nilai loudness sedikit di atas 0 dB. Nilai tersebut dianggap sebagai data yang tidak biasa, tetapi tidak langsung dihapus karena belum tentu merupakan kesalahan.
+
+**4. Konsistensi Kategori**
+
+Pemeriksaan dilakukan pada kolom genre dan subgenre. Hasilnya, enam label genre dan 24 label subgenre sudah memiliki penulisan yang konsisten pada dataset awal.
+
+**5. Tipe Data dan Format Tanggal**
+
+Kolom `track_album_release_date` masih menggunakan tipe data teks. Isinya juga memiliki beberapa format berbeda, mulai dari tanggal lengkap, tahun-bulan, hingga hanya tahun.
+
+Selain itu, variabel `key` dan `mode` menggunakan angka sebagai kode kategori sehingga perlu diperhatikan saat proses transformasi data.
+
+**6. Pencilan (Outlier)**
+
+Pemeriksaan pencilan dilakukan menggunakan metode IQR pada variabel `duration_ms`, `tempo`, dan `loudness`.
+
+Beberapa lagu memiliki durasi yang cukup jauh dari sebagian besar data lainnya. Namun, setelah ditinjau, durasi tersebut masih bisa berasal dari intro, interlude, skit, atau versi lagu yang memang lebih panjang. Oleh karena itu, data yang masih dianggap masuk akal tetap dipertahankan.
+
+**7. Nilai Popularitas**
+
+Ditemukan sebanyak 2.703 baris atau sekitar 8,2% yang memiliki nilai popularitas nol.
+
+Kami tidak dapat memastikan apakah nilai tersebut menunjukkan lagu yang memang tidak populer atau kondisi lain dari data Spotify. Karena itu, nilai nol tetap dipertahankan dalam analisis utama.
+
+Seluruh hasil pemeriksaan dan keputusan penanganannya dicatat dalam file `output/quality_issue_log.csv`.
 
 ### Task C — Pembersihan dan Transformasi Data
 
-#### Perbandingan strategi penanganan nilai hilang
+Pada tahap ini, kami mulai membersihkan data berdasarkan hasil pemeriksaan sebelumnya.
 
-Lima baris yang kehilangan informasi identitas lagu dihapus karena nilai teks yang hilang tidak dapat diperkirakan secara andal. Untuk membandingkan metode imputasi numerik tanpa mengubah dataset asli, notebook melakukan eksperimen nilai hilang terkontrol dengan tahapan berikut.
+#### Perbandingan Metode Penanganan Missing Value
 
-1. Membuat salinan dataset.
-2. Mengosongkan secara acak 10% nilai pada variabel `danceability`.
-3. Membandingkan imputasi menggunakan rata-rata, median, dan median berdasarkan subgenre.
-4. Mengevaluasi hasil imputasi menggunakan *mean absolute error* (MAE) dan simpangan baku.
+Sebelum menentukan metode imputasi, kami mencoba membandingkan beberapa cara untuk menangani missing value pada data numerik.
 
-Eksperimen menggunakan nilai acak tetap (*random seed*) sebesar `42` agar hasil dapat direproduksi. Imputasi median berdasarkan subgenre menghasilkan MAE terendah, yaitu **0,1004**, dibandingkan **0,1157** untuk imputasi rata-rata dan **0,1152** untuk imputasi median keseluruhan. Eksperimen ini hanya digunakan untuk membandingkan metode imputasi numerik, bukan untuk mengisi lima nilai teks identitas lagu yang hilang.
+Percobaan dilakukan dengan membuat salinan dataset, kemudian mengosongkan 10% nilai pada variabel `danceability` secara acak.
 
-#### Keputusan pembersihan dan standardisasi
+Selanjutnya, nilai yang kosong diisi menggunakan tiga metode:
 
-Fungsi pembersihan yang digunakan dalam notebook menerapkan prosedur berikut.
+1. Imputasi menggunakan rata-rata (*mean*).
+2. Imputasi menggunakan median keseluruhan data.
+3. Imputasi menggunakan median berdasarkan subgenre.
 
-- Menghapus lima baris dengan informasi identitas lagu yang hilang.
-- Menghapus satu baris dengan `tempo = 0`.
-- Menghapus spasi di awal dan akhir pada kolom teks terpilih.
-- Menyeragamkan penulisan genre dan subgenre menjadi huruf kecil serta menghilangkan spasi yang tidak diperlukan.
-- Mengubah `track_album_release_date` menjadi tipe data tanggal (*datetime*).
-- Mengubah kode numerik pada variabel `mode` menjadi label `minor` dan `mayor`.
-- Mempertahankan kemunculan lagu pada beberapa playlist, pasangan lagu–playlist dengan subgenre berbeda, serta dugaan penerbitan ulang; data tersebut tidak dihapus sebagai duplikat yang keliru.
+Untuk melihat metode mana yang memberikan hasil paling mendekati nilai aslinya, kami menggunakan MAE (*Mean Absolute Error*) dan simpangan baku.
 
-Setelah pembersihan, jumlah baris berubah dari **32.833 menjadi 32.827**. Enam baris yang dihapus terdiri atas lima baris dengan identitas lagu yang hilang dan satu baris dengan tempo nol.
+Percobaan ini menggunakan `random seed = 42` agar hasilnya tetap sama ketika notebook dijalankan kembali.
 
-#### Pembentukan fitur dan transformasi
+Hasil perbandingannya adalah:
 
-Notebook membentuk beberapa variabel turunan berikut.
+| Metode Imputasi | MAE |
+|---|---:|
+| Mean | 0,1157 |
+| Median keseluruhan | 0,1152 |
+| Median berdasarkan subgenre | **0,1004** |
 
-- `duration_min`: durasi lagu dalam satuan menit.
-- `release_year`: tahun yang diambil dari tanggal rilis.
-- `release_decade`: dekade rilis yang diturunkan dari tahun rilis.
-- `kelompok_durasi`: kelompok durasi lagu, yaitu `< 3 menit`, `3-4 menit`, `4-5 menit`, dan `> 5 menit`.
+Dari hasil tersebut, imputasi berdasarkan median subgenre menghasilkan MAE paling rendah dibandingkan dua metode lainnya.
 
-Pengelompokan dan agregasi juga digunakan untuk membentuk ringkasan pada tingkat lagu dan genre.
+Artinya, pada percobaan ini, penggunaan median berdasarkan kelompok subgenre memberikan hasil imputasi yang lebih mendekati nilai aslinya.
 
-#### Integrasi data
+Perlu diperhatikan bahwa percobaan ini hanya digunakan untuk membandingkan metode imputasi numerik. Lima missing value pada identitas lagu tidak diisi menggunakan metode tersebut karena nilai teksnya tidak bisa diperkirakan dengan cukup meyakinkan.
 
-Karena dataset sumber hanya terdiri atas satu tabel, dua tabel turunan yang saling berkaitan dibentuk.
+#### Proses Pembersihan Data
 
-- **Tabel informasi lagu:** berisi satu baris untuk setiap `track_id`, yang memuat metadata lagu, popularitas, dan karakteristik audio.
-- **Tabel informasi playlist:** berisi satu baris untuk setiap `track_id`, yang memuat jumlah playlist, jumlah genre, dan genre playlist yang paling sering muncul (`genre_utama`).
+Berdasarkan hasil pemeriksaan kualitas data, beberapa proses pembersihan yang dilakukan adalah:
 
-Kedua tabel digabungkan menggunakan `track_id` dengan validasi penggabungan satu-ke-satu. Hasil integrasi berupa dataset tingkat lagu yang berisi **28.351 lagu unik dan 24 kolom**, serta tidak memiliki nilai hilang berdasarkan pemeriksaan setelah penggabungan.
+- Menghapus lima baris yang kehilangan informasi identitas lagu.
+- Menghapus satu baris yang memiliki nilai `tempo = 0`.
+- Menghilangkan spasi berlebih di awal dan akhir pada beberapa kolom teks.
+- Menyeragamkan penulisan genre dan subgenre menjadi huruf kecil.
+- Mengubah kolom `track_album_release_date` menjadi tipe data tanggal (*datetime*).
+- Mengubah kode pada variabel `mode` menjadi kategori `minor` dan `mayor`.
+- Tetap mempertahankan lagu yang muncul pada beberapa playlist.
+- Mempertahankan pasangan lagu dan playlist dengan subgenre berbeda.
+- Tidak langsung menghapus data yang diduga merupakan penerbitan ulang lagu.
 
-Jika suatu lagu memiliki beberapa genre utama dengan frekuensi yang sama, operasi `mode()` dalam notebook memilih genre pertama berdasarkan urutan alfabet. Pilihan ini merupakan keputusan metodologis dan dicatat sebagai salah satu keterbatasan analisis.
+Setelah proses pembersihan selesai, jumlah baris berubah dari **32.833 menjadi 32.827 baris**.
 
-#### Analisis sensitivitas
+Dengan demikian, terdapat enam baris yang dihapus, yaitu lima baris dengan identitas lagu yang kosong dan satu baris dengan nilai tempo nol.
 
-Dua keputusan prapemrosesan dibandingkan.
+#### Pembentukan Variabel Baru
 
-1. Menghitung observasi berdasarkan setiap baris playlist dibandingkan dengan menghitung setiap lagu unik satu kali.
-2. Mempertahankan lagu dengan popularitas nol dibandingkan dengan mengeluarkannya dari analisis.
+Selain membersihkan data, kami juga membuat beberapa variabel baru agar data lebih mudah digunakan dalam analisis.
 
-Hasil perbandingan menunjukkan bahwa penghitungan berdasarkan baris playlist menghasilkan rata-rata popularitas sekitar 2–4 poin lebih tinggi. Hal ini terjadi karena lagu yang muncul di beberapa playlist dihitung berulang kali. Penghapusan lagu dengan popularitas nol juga mengubah genre yang berada di posisi teratas dari pop menjadi latin, serta memperlemah korelasi Spearman antara durasi dan popularitas dari **−0,121 menjadi −0,083**.
+Variabel yang dibuat antara lain:
 
-Untuk analisis utama, proyek menggunakan satu baris per lagu unik dan tetap mempertahankan nilai popularitas nol karena notebook tidak membuktikan bahwa nilai tersebut merupakan data yang tidak valid.
+- `duration_min`: mengubah durasi lagu dari milidetik menjadi menit.
+- `release_year`: mengambil informasi tahun dari tanggal rilis album.
+- `release_decade`: mengelompokkan tahun rilis berdasarkan dekade.
+- `kelompok_durasi`: mengelompokkan lagu berdasarkan durasinya menjadi `< 3 menit`, `3-4 menit`, `4-5 menit`, dan `> 5 menit`.
+
+Variabel tambahan ini digunakan untuk membantu proses pengelompokan dan analisis data.
+
+#### Penggabungan Data (Data Integration)
+
+Dataset awal hanya memiliki satu tabel. Untuk memenuhi kebutuhan analisis, kami membentuk dua tabel turunan yang kemudian digabungkan.
+
+Kedua tabel tersebut adalah:
+
+**1. Tabel Informasi Lagu**
+
+Tabel ini berisi satu baris untuk setiap `track_id`. Informasi di dalamnya meliputi identitas lagu, artis, album, popularitas, dan karakteristik audio.
+
+**2. Tabel Informasi Playlist**
+
+Tabel ini juga memiliki satu baris untuk setiap `track_id`, tetapi berisi informasi mengenai jumlah playlist, jumlah genre, dan genre yang paling sering muncul pada lagu tersebut.
+
+Genre yang paling sering muncul disimpan dalam variabel `genre_utama`.
+
+Setelah kedua tabel selesai dibuat, keduanya digabungkan menggunakan `track_id`. Proses penggabungan menggunakan validasi satu-ke-satu untuk memastikan tidak ada identitas lagu yang menyebabkan penggabungan menjadi tidak sesuai.
+
+Hasil akhirnya berupa dataset tingkat lagu yang memiliki **28.351 lagu unik dan 24 kolom**.
+
+Dari hasil pemeriksaan setelah penggabungan, tidak ditemukan missing value pada dataset tersebut.
+
+Ada satu hal yang perlu diperhatikan ketika menentukan `genre_utama`. Jika suatu lagu memiliki beberapa genre dengan jumlah kemunculan yang sama, fungsi `mode()` akan memilih genre pertama berdasarkan urutan alfabet. Keputusan ini digunakan dalam pengolahan data dan menjadi salah satu keterbatasan analisis.
+
+#### Analisis Sensitivitas
+
+Pada tahap ini, kami mencoba membandingkan hasil analisis berdasarkan beberapa pilihan pengolahan data.
+
+Ada dua hal yang dibandingkan:
+
+1. Menghitung setiap baris playlist sebagai satu observasi atau menghitung setiap lagu unik hanya satu kali.
+2. Mempertahankan lagu dengan popularitas nol atau menghapusnya dari analisis.
+
+Hasilnya menunjukkan bahwa penghitungan berdasarkan baris playlist menghasilkan rata-rata popularitas yang lebih tinggi, dengan selisih sekitar 2–4 poin.
+
+Hal tersebut terjadi karena lagu yang muncul pada beberapa playlist ikut dihitung berulang kali.
+
+Selain itu, ketika lagu dengan popularitas nol dihapus, genre dengan posisi rata-rata popularitas tertinggi berubah dari pop menjadi latin.
+
+Korelasi Spearman antara durasi dan popularitas juga berubah dari **−0,121 menjadi −0,083**.
+
+Berdasarkan hasil tersebut, analisis utama menggunakan satu baris untuk setiap lagu unik dan tetap mempertahankan lagu dengan popularitas nol. Keputusan ini diambil karena belum ada bukti yang menunjukkan bahwa nilai popularitas nol merupakan data yang salah.
 
 ### Task D — Validasi Data dan Reproduksibilitas
 
-Notebook menerapkan **11 pemeriksaan validasi otomatis**. Setiap pemeriksaan menghasilkan status `PASS` atau `FAIL` agar hasilnya mudah ditafsirkan. Pemeriksaan mencakup keberadaan kolom wajib, tipe tanggal, rentang popularitas dan karakteristik audio, tempo dan durasi positif, kelengkapan identitas lagu, keunikan kunci baris, keunikan identitas pada tingkat lagu, konsistensi fitur durasi, kewajaran tahun rilis, serta jumlah baris hasil integrasi.
+Setelah proses pembersihan dan penggabungan selesai, kami melakukan validasi untuk memastikan hasil pengolahan sudah sesuai dengan aturan yang ditentukan.
 
-Hasil yang tercatat adalah **11 pemeriksaan berstatus PASS**.
+Pada notebook terdapat **11 pemeriksaan otomatis**. Setiap pemeriksaan akan menghasilkan status `PASS` atau `FAIL` sehingga lebih mudah diketahui apakah data sudah memenuhi ketentuan.
 
-Notebook juga membandingkan indikator kualitas data sebelum dan sesudah prapemrosesan.
+Pemeriksaan tersebut mencakup:
+
+1. Memastikan seluruh kolom yang dibutuhkan tersedia.
+2. Memastikan tipe data tanggal sudah sesuai.
+3. Memeriksa rentang nilai popularitas dan karakteristik audio.
+4. Memastikan tempo dan durasi bernilai positif.
+5. Memeriksa kelengkapan identitas lagu.
+6. Memastikan kunci setiap baris tidak duplikat.
+7. Memeriksa keunikan identitas lagu.
+8. Memeriksa kesesuaian variabel turunan durasi.
+9. Memeriksa kewajaran tahun rilis.
+10. Memastikan jumlah baris hasil integrasi sesuai.
+11. Memeriksa aturan validasi lainnya yang diterapkan pada hasil pengolahan.
+
+Hasilnya menunjukkan bahwa seluruh **11 pemeriksaan mendapatkan status PASS**.
+
+Kami juga membandingkan kondisi data sebelum dan sesudah proses pembersihan.
 
 | Indikator | Sebelum | Sesudah |
 |---|---:|---:|
@@ -176,120 +295,192 @@ Notebook juga membandingkan indikator kualitas data sebelum dan sesudah prapemro
 | Konsistensi genre | 100,000% | 100,000% |
 | Tanggal rilis tersimpan sebagai datetime | 0,000% | 100,000% |
 
-Alur kerja menggunakan alamat berkas relatif untuk membaca `spotify_songs.csv`, mempertahankan berkas mentah, menyimpan hasil pengolahan di folder `output/`, dan menetapkan *random seed* untuk eksperimen nilai hilang terkontrol. Notebook juga menjalankan ulang proses pengolahan dan memeriksa apakah tabel tingkat lagu yang dihasilkan sama dengan hasil sebelumnya.
+Agar proses pengolahan bisa dijalankan kembali, notebook menggunakan alamat file relatif untuk membaca dataset, yaitu `spotify_songs.csv`.
 
-### Task E — Analisis Data Eksploratif
+File asli tetap dipertahankan, sedangkan hasil pengolahan disimpan pada folder `output/`. Kami juga menggunakan random seed pada percobaan imputasi agar hasilnya tidak berubah setiap kali notebook dijalankan.
 
-Seluruh analisis utama dilakukan menggunakan dataset tingkat lagu (`df_songs`), sehingga setiap lagu hanya dihitung satu kali. Korelasi Spearman digunakan untuk menganalisis hubungan karena beberapa karakteristik audio memiliki distribusi yang menceng.
+Selain itu, notebook menjalankan kembali proses pengolahan untuk memastikan bahwa dataset tingkat lagu yang dihasilkan tetap sama dengan hasil sebelumnya.
 
-Notebook memuat empat visualisasi dan dua tabel ringkasan untuk mendukung interpretasi hasil.
+### Task E — Analisis Data Eksploratif (EDA)
 
-## 5. Temuan Utama
+Pada tahap terakhir, kami melakukan analisis untuk menjawab tiga pertanyaan yang sudah ditentukan sebelumnya.
 
-### Temuan 1 — Karakteristik audio memiliki hubungan yang lemah dengan popularitas
+Analisis utama menggunakan dataset tingkat lagu (`df_songs`). Dengan begitu, setiap lagu hanya dihitung satu kali meskipun muncul pada beberapa playlist.
 
-Seluruh karakteristik audio yang diperiksa memiliki korelasi Spearman yang lemah terhadap popularitas lagu. Nilai korelasi absolut terbesar ditemukan pada `instrumentalness` (**r = −0,166**), diikuti `acousticness` (**r = 0,124**) dan `energy` (**r = −0,110**). Hasil ini menunjukkan bahwa tidak ada satu karakteristik audio yang memiliki hubungan kuat dengan popularitas pada dataset ini.
+Untuk melihat hubungan antara karakteristik audio, durasi, dan popularitas, digunakan korelasi Spearman. Metode ini dipilih karena beberapa variabel karakteristik audio memiliki distribusi yang tidak simetris atau menceng.
 
-### Temuan 2 — Pop dan latin memiliki posisi teratas yang berdekatan, sedangkan EDM terendah
+Hasil analisis kemudian ditampilkan dalam bentuk empat visualisasi dan dua tabel ringkasan agar pola yang ditemukan lebih mudah dipahami.
 
-Genre pop memiliki rata-rata popularitas **43,7** dan median **47**, sedangkan latin memiliki rata-rata **43,5** dengan median yang sama, yaitu **47**. Selisih keduanya sangat kecil sehingga urutannya dapat berubah ketika keputusan prapemrosesan diubah. Genre EDM memiliki median popularitas terendah (**35**) dan rata-rata popularitas terendah (**32,7**) pada analisis utama. EDM tetap menjadi genre dengan posisi terendah pada skenario sensitivitas yang dilaporkan dalam notebook.
+## 5. Hasil dan Temuan Analisis
 
-### Temuan 3 — Lagu berdurasi lebih panjang cenderung memiliki popularitas lebih rendah, tetapi hubungannya lemah
+Berdasarkan hasil EDA, terdapat tiga temuan utama yang diperoleh.
 
-Rata-rata popularitas menurun pada setiap kelompok durasi: **42,2** untuk lagu berdurasi kurang dari tiga menit, **41,1** untuk lagu berdurasi tiga sampai empat menit, **36,9** untuk lagu berdurasi empat sampai lima menit, dan **31,2** untuk lagu berdurasi lebih dari lima menit. Korelasi Spearman antara durasi dan popularitas sebesar **−0,121**, yang menunjukkan hubungan negatif yang lemah, bukan hubungan yang kuat.
+### Temuan 1 — Hubungan Karakteristik Audio dengan Popularitas Lagu
 
-### Pengaruh prapemrosesan terhadap interpretasi
+Dari hasil perhitungan korelasi Spearman, seluruh karakteristik audio yang diperiksa memiliki hubungan yang relatif lemah dengan popularitas lagu.
 
-Analisis sensitivitas memperlihatkan pentingnya menentukan unit analisis secara tepat. Penghitungan berulang berdasarkan baris playlist meningkatkan rata-rata popularitas. Selain itu, penghapusan lagu dengan popularitas nol mengubah genre yang menempati posisi pertama antara pop dan latin. Oleh karena itu, interpretasi yang lebih hati-hati adalah bahwa **pop dan latin memiliki posisi popularitas rata-rata yang relatif berdekatan**, bukan menyatakan secara mutlak bahwa salah satunya merupakan genre paling populer.
+Variabel dengan nilai korelasi absolut paling besar adalah `instrumentalness`, yaitu **r = −0,166**.
+
+Selanjutnya, terdapat `acousticness` dengan nilai **r = 0,124** dan `energy` dengan nilai **r = −0,110**.
+
+Hasil tersebut menunjukkan bahwa karakteristik audio yang diperiksa belum memiliki hubungan yang kuat dengan popularitas lagu pada dataset ini.
+
+Jadi, popularitas lagu tidak bisa dijelaskan hanya berdasarkan satu karakteristik audio saja.
+
+### Temuan 2 — Perbandingan Popularitas Antargenre
+
+Dari hasil analisis, genre pop memiliki rata-rata popularitas sebesar **43,7** dengan median **47**.
+
+Sementara itu, genre latin memiliki rata-rata **43,5** dan median **47**.
+
+Nilai keduanya sangat berdekatan sehingga belum bisa dikatakan bahwa salah satu genre memiliki popularitas yang jauh lebih tinggi dibandingkan genre lainnya.
+
+Untuk genre dengan popularitas terendah, EDM memiliki rata-rata sebesar **32,7** dan median **35**.
+
+Berdasarkan hasil tersebut, EDM menjadi genre dengan rata-rata dan median popularitas paling rendah pada analisis utama. Posisi EDM juga tetap berada di urutan terbawah pada skenario analisis sensitivitas yang dilakukan.
+
+### Temuan 3 — Hubungan Durasi Lagu dengan Popularitas
+
+Kami juga melihat apakah durasi lagu memiliki hubungan dengan popularitas.
+
+Untuk mempermudah analisis, durasi lagu dibagi menjadi empat kelompok.
+
+| Kelompok Durasi | Rata-rata Popularitas |
+|---|---:|
+| Kurang dari 3 menit | 42,2 |
+| 3–4 menit | 41,1 |
+| 4–5 menit | 36,9 |
+| Lebih dari 5 menit | 31,2 |
+
+Dari tabel tersebut, terlihat bahwa rata-rata popularitas cenderung menurun seiring bertambahnya durasi lagu.
+
+Selain itu, hasil korelasi Spearman antara durasi dan popularitas adalah **−0,121**.
+
+Nilai tersebut menunjukkan adanya hubungan negatif, tetapi kekuatannya masih tergolong lemah. Dengan kata lain, lagu yang lebih panjang cenderung memiliki popularitas lebih rendah pada dataset ini, tetapi hubungan tersebut tidak terlalu kuat.
+
+### Pengaruh Pengolahan Data terhadap Hasil Analisis
+
+Dari analisis sensitivitas yang dilakukan, kami menemukan bahwa keputusan saat mengolah data ternyata bisa memengaruhi hasil akhir.
+
+Contohnya, jika setiap kemunculan lagu pada playlist dihitung sebagai satu observasi, rata-rata popularitas yang diperoleh menjadi lebih tinggi dibandingkan ketika setiap lagu hanya dihitung satu kali.
+
+Selain itu, penghapusan lagu dengan popularitas nol juga membuat posisi genre dengan rata-rata popularitas tertinggi berubah dari pop menjadi latin.
+
+Karena itu, hasil analisis perlu dibaca dengan memperhatikan cara data diolah.
+
+Kesimpulan yang lebih tepat adalah bahwa **genre pop dan latin memiliki rata-rata popularitas yang hampir sama**, bukan langsung menyatakan bahwa salah satunya pasti menjadi genre paling populer.
 
 ## 6. Keterbatasan Analisis
 
-Hasil analisis perlu dipahami dengan mempertimbangkan beberapa keterbatasan berikut.
+Walaupun seluruh tahapan pengolahan data sudah dilakukan, masih terdapat beberapa hal yang perlu diperhatikan ketika membaca hasil analisis.
 
-- Skor popularitas merupakan gambaran pada saat dataset dikumpulkan. Notebook menyebutkan tanggal rilis data terakhir pada 29 Januari 2020, sehingga skor tersebut belum tentu mencerminkan popularitas Spotify saat ini.
-- Label genre menggambarkan genre playlist, bukan selalu genre intrinsik dari setiap lagu.
-- Sebanyak 1.686 lagu muncul pada lebih dari satu genre. Penentuan satu genre utama berdasarkan label yang paling sering muncul menyederhanakan struktur tersebut.
-- Makna skor popularitas nol belum dapat dipastikan berdasarkan informasi yang tersedia pada dataset.
-- Penerbitan ulang dengan `track_id` berbeda dipertahankan sebagai catatan terpisah. Notebook mengidentifikasi 1.036 kasus potensial berdasarkan kesamaan judul, artis, dan durasi.
-- Dataset mencakup 471 playlist dan enam genre, sehingga hasilnya tidak dapat langsung digeneralisasi untuk seluruh lagu di Spotify.
-- Korelasi hanya menunjukkan hubungan antarvariabel dan tidak membuktikan hubungan sebab-akibat.
+- Skor popularitas pada dataset merupakan data saat dataset dikumpulkan. Berdasarkan notebook, tanggal rilis data terakhir adalah 29 Januari 2020. Jadi, skor tersebut belum tentu sama dengan popularitas lagu di Spotify saat ini.
+- Genre yang digunakan merupakan genre playlist, sehingga belum tentu sepenuhnya menggambarkan genre asli dari setiap lagu.
+- Terdapat 1.686 lagu yang muncul pada lebih dari satu genre. Untuk mempermudah analisis, setiap lagu hanya diberikan satu genre utama berdasarkan genre yang paling sering muncul.
+- Arti dari nilai popularitas nol belum dapat dipastikan hanya berdasarkan informasi yang tersedia pada dataset.
+- Terdapat 1.036 kasus yang diduga merupakan penerbitan ulang lagu dengan `track_id` berbeda. Kasus tersebut ditemukan berdasarkan kesamaan judul, artis, dan durasi, tetapi tetap dipertahankan sebagai data terpisah.
+- Dataset hanya mencakup 471 playlist dan enam genre, sehingga hasil analisis belum tentu menggambarkan seluruh lagu yang tersedia di Spotify.
+- Korelasi yang digunakan hanya menunjukkan hubungan antarvariabel dan tidak dapat digunakan untuk membuktikan hubungan sebab-akibat.
 
-## 7. Berkas Hasil Proyek
+## 7. File Hasil Pengolahan
 
-Notebook menghasilkan beberapa berkas pada folder `output/`.
+Selama menjalankan notebook, beberapa file hasil pengolahan akan disimpan dalam folder `output/`.
 
-| Berkas | Keterangan |
+Berikut daftar file yang dihasilkan:
+
+| Nama File | Keterangan |
 |---|---|
-| `data_dictionary.csv` | Deskripsi dan nilai yang diharapkan untuk variabel dataset |
-| `workflow_diagram.png` | Diagram alur pengolahan data |
-| `quality_issue_log.csv` | Dokumentasi temuan masalah kualitas data dan keputusan penanganannya |
-| `spotify_clean_rows.csv` | Dataset tingkat baris playlist setelah dibersihkan |
+| `data_dictionary.csv` | Berisi penjelasan setiap variabel pada dataset |
+| `workflow_diagram.png` | Diagram alur proses pengolahan data |
+| `quality_issue_log.csv` | Berisi daftar masalah kualitas data dan keputusan penanganannya |
+| `spotify_clean_rows.csv` | Dataset tingkat baris playlist yang sudah dibersihkan |
 | `spotify_songs_level.csv` | Dataset hasil integrasi dengan satu baris untuk setiap lagu unik |
-| `validation_results.csv` | Hasil pemeriksaan validasi otomatis |
-| `perbandingan_kualitas.csv` | Perbandingan indikator kualitas data sebelum dan sesudah prapemrosesan |
+| `validation_results.csv` | Hasil dari seluruh pemeriksaan validasi otomatis |
+| `perbandingan_kualitas.csv` | Perbandingan kualitas data sebelum dan sesudah pengolahan |
 
-Implementasi utama terdapat dalam notebook Jupyter. Berkas-berkas di atas dihasilkan ketika notebook dijalankan. Keberadaan setiap berkas pada repository yang dipublikasikan tetap perlu diperiksa sebelum pengumpulan.
+Seluruh file tersebut dihasilkan melalui notebook ketika proses dijalankan. Sebelum pengumpulan, pastikan semua file yang dibutuhkan sudah tersedia di repository proyek.
 
-## 8. Petunjuk Menjalankan Notebook
+## 8. Cara Menjalankan Notebook
 
-### Kebutuhan perangkat lunak
+### Software dan Library yang Dibutuhkan
 
-Notebook menggunakan tiga pustaka Python utama:
+Untuk menjalankan proyek ini, diperlukan Python dan beberapa library berikut:
 
 - Python
 - pandas
 - NumPy
 - Matplotlib
-- Jupyter Notebook atau JupyterLab untuk menjalankan notebook
+- Jupyter Notebook atau JupyterLab
 
-Versi pustaka yang tercatat dalam lingkungan notebook adalah sebagai berikut.
+Versi library yang digunakan pada lingkungan pengerjaan notebook adalah:
 
-| Pustaka | Versi yang tercatat |
+| Library | Versi |
 |---|---:|
 | pandas | 2.2.3 |
 | NumPy | 2.4.6 |
 | Matplotlib | 3.10.0 |
 
-### Langkah menjalankan
+### Langkah Menjalankan Program
 
-1. Salin atau unduh repository proyek.
-2. Letakkan berkas data asli `spotify_songs.csv` pada **folder yang sama dengan notebook**, sesuai alamat berkas relatif yang digunakan (`DATA_PATH = "spotify_songs.csv"`).
-3. Pasang pustaka yang diperlukan melalui perintah berikut.
+Berikut langkah-langkah untuk menjalankan notebook:
+
+1. Download atau clone repository proyek.
+2. Pastikan file `spotify_songs.csv` berada dalam folder yang sama dengan notebook. Hal ini perlu diperhatikan karena notebook menggunakan alamat file relatif melalui `DATA_PATH = "spotify_songs.csv"`.
+3. Install library yang dibutuhkan menggunakan perintah berikut:
 
    ```bash
    pip install pandas==2.2.3 numpy==2.4.6 matplotlib==3.10.0
    ```
 
-4. Jalankan Jupyter Notebook atau JupyterLab, kemudian buka notebook proyek.
-5. Jalankan seluruh sel secara berurutan dari awal hingga akhir (*Run All*).
-6. Periksa folder `output/` untuk memastikan berkas hasil pengolahan telah terbentuk.
+4. Buka Jupyter Notebook atau JupyterLab.
+5. Buka notebook proyek yang tersedia pada repository.
+6. Jalankan seluruh sel secara berurutan dari bagian paling atas sampai paling bawah menggunakan fitur *Run All*.
+7. Setelah selesai, periksa folder `output/` untuk memastikan seluruh file hasil pengolahan sudah terbentuk.
 
-Berkas CSV asli tidak boleh diubah. Dataset hasil pembersihan dan laporan disimpan oleh notebook ke dalam folder `output/`.
+**Catatan:** Jangan mengubah file CSV asli secara langsung. Seluruh proses pembersihan dan penyimpanan hasil sudah dilakukan melalui notebook, sehingga file awal tetap bisa digunakan kembali.
 
 ## 9. Publikasi Proyek
 
+Berikut merupakan tautan yang berkaitan dengan proyek ini.
+
 - **Repository GitHub:** https://github.com/naurafitriaramadhanii/Wafiq_028_Naura_037-FinalProject-TSDW
-- **Notebook Kaggle:** `TODO: Tambahkan tautan publik Kaggle Notebook setelah dipublikasikan.`
+- **Kaggle Notebook:** TODO — Tambahkan link Kaggle Notebook setelah notebook dipublikasikan.
 
-Tautan Kaggle belum dicantumkan karena belum tersedia pada notebook maupun informasi proyek yang diberikan. Ganti penanda tersebut dengan tautan publik yang sebenarnya sebelum pengumpulan akhir.
+Link Kaggle masih perlu ditambahkan karena belum tersedia pada informasi proyek yang diberikan. Pastikan link tersebut sudah bisa diakses secara publik sebelum pengumpulan akhir.
 
-## 10. Anggota Kelompok dan Kontribusi
+## 10. Anggota Kelompok dan Pembagian Tugas
 
-Nama repository menunjukkan identitas `028` dan `037`. Namun, nama lengkap, NIM resmi, serta rincian kontribusi masing-masing anggota perlu dikonfirmasi oleh kelompok.
+Berdasarkan nama repository, terdapat dua identitas anggota kelompok, yaitu 028 dan 037.
+
+Berikut informasi anggota yang perlu dikonfirmasi kembali:
 
 | Anggota | NIM | Kontribusi |
 |---|---|---|
-| Wafiq | 028 — konfirmasi NIM lengkap | Lengkapi dengan pekerjaan yang benar-benar dilakukan dan bukti commit GitHub |
-| Naura Fitri Aramadhani | 037 — konfirmasi NIM lengkap | Lengkapi dengan pekerjaan yang benar-benar dilakukan dan bukti commit GitHub |
+| Wafiq | 028 — perlu konfirmasi NIM lengkap | Diisi berdasarkan pekerjaan yang benar-benar dilakukan |
+| Naura Fitri Aramadhani | 037 — perlu konfirmasi NIM lengkap | Diisi berdasarkan pekerjaan yang benar-benar dilakukan |
 
-Pernyataan kontribusi harus menggambarkan pekerjaan substantif yang benar-benar dilakukan oleh setiap anggota. Rincian tersebut perlu disesuaikan dengan riwayat commit GitHub dan pemahaman masing-masing anggota terhadap keseluruhan alur kerja. Jumlah commit saja tidak cukup untuk menggambarkan kontribusi seseorang.
+Pembagian tugas perlu disesuaikan dengan pekerjaan masing-masing anggota selama proyek berlangsung. Untuk memastikan informasi yang ditulis sesuai, kontribusi bisa diperiksa kembali melalui riwayat commit GitHub dan hasil pengerjaan setiap anggota.
+
+Pembagian tugas sebaiknya tidak hanya berdasarkan jumlah commit, tetapi juga berdasarkan pekerjaan yang benar-benar dikerjakan dan dipahami oleh masing-masing anggota.
 
 ## 11. Penggunaan Kecerdasan Buatan
 
-Kecerdasan buatan digunakan sebagai alat bantu dalam penyusunan dan penataan dokumentasi README ini. Metode, hasil numerik, dan temuan khusus proyek yang dijelaskan di dalamnya disesuaikan dengan isi notebook yang diberikan. Anggota kelompok tetap bertanggung jawab untuk meninjau dokumentasi, memeriksa repository dan publikasi Kaggle, serta memahami seluruh kode dan keputusan metodologis yang digunakan.
+Dalam penyusunan dokumentasi proyek ini, kecerdasan buatan digunakan sebagai alat bantu untuk merapikan dan menyusun penjelasan agar lebih mudah dibaca.
 
-Penggunaan alat bantu kecerdasan buatan pada notebook atau bagian proyek lainnya juga perlu diungkapkan oleh anggota kelompok sesuai ketentuan mata kuliah.
+Sementara itu, penjelasan mengenai metode, angka hasil pengolahan, dan temuan analisis disesuaikan dengan hasil yang terdapat pada notebook.
+
+Setiap anggota kelompok tetap perlu memeriksa kembali isi dokumentasi, memastikan hasil yang ditulis sesuai dengan program, serta memahami kode dan metode yang digunakan selama pengerjaan proyek.
+
+Apabila terdapat penggunaan AI pada notebook atau bagian proyek lainnya, penggunaannya juga perlu dicantumkan sesuai dengan ketentuan mata kuliah.
 
 ## 12. Kesimpulan
 
-Proyek ini menerapkan alur kerja pengolahan data secara menyeluruh pada dataset Spotify Genre, mulai dari pemeriksaan data mentah dan penilaian kualitas data hingga pembersihan, transformasi, integrasi, validasi, dan analisis eksploratif. Meskipun dataset sumber relatif lengkap, kemunculan lagu yang berulang pada beberapa playlist membuat penentuan unit analisis menjadi hal yang penting. Dataset tingkat lagu yang dihasilkan memberikan dasar yang lebih sesuai untuk analisis deskriptif. Hasil analisis juga menunjukkan bahwa keputusan prapemrosesan dapat memengaruhi interpretasi popularitas genre serta hubungan antara durasi dan popularitas lagu.
+Melalui proyek ini, kami telah melakukan beberapa tahapan pengolahan data menggunakan dataset Spotify Genre, mulai dari memahami data, memeriksa kualitas data, membersihkan dan mengubah data, menggabungkan tabel, melakukan validasi, hingga membuat analisis eksploratif.
+
+Salah satu hal yang cukup penting selama pengerjaan adalah menentukan unit analisis yang tepat. Hal ini karena satu lagu bisa muncul berkali-kali pada playlist yang berbeda. Jika setiap kemunculan langsung dihitung sebagai lagu yang berbeda, hasil analisis bisa menjadi kurang sesuai.
+
+Oleh karena itu, kami membuat dataset khusus pada tingkat lagu agar setiap lagu hanya dihitung satu kali dalam analisis utama.
+
+Dari hasil EDA, ditemukan bahwa karakteristik audio memiliki hubungan yang relatif lemah dengan popularitas lagu. Selain itu, genre pop dan latin memiliki rata-rata popularitas yang hampir sama, sedangkan EDM memiliki rata-rata popularitas paling rendah. Kami juga menemukan bahwa lagu dengan durasi lebih panjang cenderung memiliki popularitas lebih rendah, meskipun hubungannya tergolong lemah.
+
+Secara keseluruhan, proyek ini menunjukkan bahwa proses pengolahan data perlu dilakukan dengan hati-hati karena keputusan yang diambil selama pembersihan dan transformasi dapat memengaruhi hasil analisis. Dengan adanya validasi otomatis dan proses yang bisa dijalankan ulang, hasil pengolahan data juga menjadi lebih mudah diperiksa dan digunakan kembali.
