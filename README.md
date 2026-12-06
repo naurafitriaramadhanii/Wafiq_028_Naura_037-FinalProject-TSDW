@@ -1,6 +1,6 @@
 # Pengolahan Data dan Analisis Eksploratif Spotify Genre
 
-**Proyek Akhir — Teknik Sampling dan Data Wrangling**  
+**Proyek Akhir Teknik Sampling dan Data Wrangling**  
 **Program Studi Sarjana Sains Data, Institut Teknologi Sepuluh Nopember (ITS)**
 
 ## Deskripsi Proyek
