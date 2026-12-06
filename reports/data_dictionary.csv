@@ -1,1 +1,24 @@
-
+Variabel,Tipe,Deskripsi,Nilai yang diharapkan
+track_id,teks (ID),ID unik lagu,22 karakter
+track_name,teks,Judul lagu,tidak kosong
+track_artist,teks,Nama artis,tidak kosong
+track_popularity,angka bulat,Skor popularitas dari Spotify,0 sampai 100
+track_album_id,teks (ID),ID album,22 karakter
+track_album_name,teks,Nama album,tidak kosong
+track_album_release_date,tanggal (tersimpan sebagai teks),Tanggal rilis album,"YYYY-MM-DD, YYYY-MM, atau YYYY"
+playlist_name,teks,Nama playlist,tidak kosong
+playlist_id,teks (ID),ID playlist,22 karakter
+playlist_genre,kategori,Genre playlist,"edm, latin, pop, r&b, rap, rock"
+playlist_subgenre,kategori,Subgenre playlist,24 subgenre
+danceability,desimal,Seberapa cocok untuk berdansa,0 sampai 1
+energy,desimal,Intensitas lagu,0 sampai 1
+key,kategori (kode angka),"Nada dasar (0 = C, 1 = C#, ...)",0 sampai 11
+loudness,desimal,Kekerasan suara rata-rata (dB),sekitar -60 sampai 0
+mode,kategori (kode angka),Tangga nada,"0 = minor, 1 = mayor"
+speechiness,desimal,Banyaknya kata yang diucapkan,0 sampai 1
+acousticness,desimal,Keyakinan bahwa lagu akustik,0 sampai 1
+instrumentalness,desimal,Kemungkinan lagu tanpa vokal,0 sampai 1
+liveness,desimal,Kemungkinan rekaman live,0 sampai 1
+valence,desimal,Kesan positif/ceria,0 sampai 1
+tempo,desimal,Tempo (BPM),lebih dari 0
+duration_ms,angka bulat,Durasi lagu (milidetik),lebih dari 0

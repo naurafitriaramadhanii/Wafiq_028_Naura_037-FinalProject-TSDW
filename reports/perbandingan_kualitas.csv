@@ -1,0 +1,6 @@
+,Sebelum,Sesudah,Selisih
+Completeness (% sel terisi),99.998,100.0,0.002
+Uniqueness (% baris unik pada kunci),100.0,100.0,0.0
+Validity (% baris sesuai rentang),99.997,100.0,0.003
+Consistency (% genre rapi),100.0,100.0,0.0
+Tanggal bertipe datetime (%),0.0,100.0,100.0

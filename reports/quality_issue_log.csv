@@ -1,0 +1,14 @@
+issue_id,kategori,kolom,masalah,jumlah_baris,persen,keputusan_akhir
+Q01,Missing value,"track_name, track_artist, track_album_name","Identitas lagu kosong, tidak bisa dipulihkan dari baris lain",5,0.015,Hapus baris (terlalu sedikit dan identitas tidak bisa ditebak)
+Q02,Duplikat,semua kolom,Baris identik sempurna,0,0.0,Tidak ada tindakan (tidak ditemukan)
+Q03,Struktur,track_id,Satu lagu muncul di banyak baris (banyak playlist),4477,13.636,Pertahankan; buat tabel 1 baris per lagu untuk analisis
+Q04,Duplikat,track_id + playlist_id,Pasangan berulang karena beda subgenre,582,1.773,Bukan error; pakai kunci track_id + playlist_id + playlist_subgenre
+Q05,Duplikat potensial,track_name + track_artist + duration_ms,Lagu sama dengan track_id berbeda (rilis ulang),1036,3.155,Pertahankan; versi berbeda punya popularitas sendiri
+Q06,Nilai invalid,tempo,Tempo 0 pada skit 4 detik,1,0.003,"Hapus baris (bukan lagu, tempo tidak terukur)"
+Q07,Nilai tidak biasa,loudness,Loudness sedikit di atas 0 dB,6,0.018,Pertahankan (masih masuk akal)
+Q08,Outlier,duration_ms,"Durasi ekstrem menurut IQR (intro, skit, versi extended)",1387,4.224,Pertahankan (valid tapi tidak biasa)
+Q09,Nilai tidak biasa,track_popularity,Lonjakan popularitas 0,2703,8.233,Pertahankan; pengaruhnya diuji di C5
+Q10,Kategori,"playlist_genre, playlist_subgenre",Penulisan tidak rapi,0,0.0,"Tidak ada tindakan (sudah rapi), tetap distandardisasi untuk keamanan"
+Q11,Tipe data,track_album_release_date,Tanggal tersimpan sebagai teks,32833,100.0,Ubah ke datetime; tambah kolom release_year
+Q12,Format,track_album_release_date,Tanggal hanya tahun atau tahun-bulan,1886,5.744,Pakai release_year saja untuk analisis waktu
+Q13,Tipe data,"key, mode",Kategori tersimpan sebagai angka,32833,100.0,Ubah mode menjadi label minor/mayor
