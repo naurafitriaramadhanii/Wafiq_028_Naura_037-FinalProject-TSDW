@@ -406,30 +406,11 @@ Untuk menjalankan proyek ini, diperlukan Python dan beberapa library berikut:
 - Matplotlib
 - Jupyter Notebook atau JupyterLab
 
-Versi library yang digunakan pada lingkungan pengerjaan notebook adalah:
+beberapa library yang digunakan pada lingkungan pengerjaan notebook diantaranya:
 
-| Library | Versi |
-|---|---:|
-| pandas | 2.2.3 |
-| NumPy | 2.4.6 |
-| Matplotlib | 3.10.0 |
-
-### Langkah Menjalankan Program
-
-Berikut langkah-langkah untuk menjalankan notebook:
-
-1. Download atau clone repository proyek.
-2. Pastikan file `spotify_songs.csv` berada dalam folder yang sama dengan notebook. Hal ini perlu diperhatikan karena notebook menggunakan alamat file relatif melalui `DATA_PATH = "spotify_songs.csv"`.
-3. Install library yang dibutuhkan menggunakan perintah berikut:
-
-   ```bash
-   pip install pandas==2.2.3 numpy==2.4.6 matplotlib==3.10.0
-   ```
-
-4. Buka Jupyter Notebook atau JupyterLab.
-5. Buka notebook proyek yang tersedia pada repository.
-6. Jalankan seluruh sel secara berurutan dari bagian paling atas sampai paling bawah menggunakan fitur *Run All*.
-7. Setelah selesai, periksa folder `output/` untuk memastikan seluruh file hasil pengolahan sudah terbentuk.
+| pandas |
+| NumPy |
+| Matplotlib |
 
 **Catatan:** Jangan mengubah file CSV asli secara langsung. Seluruh proses pembersihan dan penyimpanan hasil sudah dilakukan melalui notebook, sehingga file awal tetap bisa digunakan kembali.
 
