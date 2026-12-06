@@ -9,8 +9,6 @@ Proyek ini membahas proses pengolahan dan analisis data menggunakan dataset Spot
 
 Proses yang dilakukan dimulai dari memahami isi dataset, mengecek kualitas data, membersihkan dan mengubah data, menggabungkan tabel, melakukan validasi, hingga membuat analisis data eksploratif atau *Exploratory Data Analysis* (EDA). Semua proses tersebut dikerjakan menggunakan Python melalui Jupyter Notebook.
 
-**Catatan:** README ini dibuat berdasarkan pengerjaan pada notebook yang diberikan, khususnya Task A sampai Task E. Beberapa informasi, seperti link Kaggle Notebook yang sudah dipublikasikan, NIM lengkap anggota, dan pembagian kontribusi setiap anggota, masih perlu dilengkapi dan dikonfirmasi oleh kelompok.
-
 ## 1. Tujuan Proyek
 
 Melalui proyek ini, kami memiliki beberapa tujuan, yaitu:
@@ -25,9 +23,9 @@ Melalui proyek ini, kami memiliki beberapa tujuan, yaitu:
 
 ## 2. Deskripsi Dataset
 
-### Sumber Data
+# Sumber Data
 
-Dataset yang digunakan dalam proyek ini adalah **Spotify Genre Data** dengan nama file `spotify_songs.csv`. Dataset ini dipilih dari daftar dataset yang tersedia untuk pengerjaan proyek akhir.
+Dataset yang digunakan dalam proyek ini bernama file `spotify_songs.csv`. Dataset ini dipilih dari daftar dataset yang tersedia untuk pengerjaan proyek akhir.
 
 Berdasarkan informasi pada notebook, dataset tersebut berasal dari proyek **TidyTuesday edisi Januari 2020**, yang mengumpulkan data menggunakan Spotify API.
 
@@ -40,9 +38,7 @@ Berikut informasi singkat mengenai dataset:
 - Jumlah lagu unik berdasarkan `track_id`: **28.356**
 - Jumlah playlist unik berdasarkan `playlist_id`: **471**
 - Jumlah album unik berdasarkan `track_album_id`: **22.545**
-
-Selama proses pengerjaan, file dataset asli tetap disimpan dan tidak diubah secara langsung. Proses pembersihan maupun transformasi dilakukan pada salinan data agar data awal tetap bisa digunakan jika diperlukan.
-
+  
 ### Unit Observasi
 
 Satu baris pada dataset menunjukkan satu lagu yang terdapat dalam suatu playlist dengan subgenre playlist tertentu.
@@ -92,15 +88,13 @@ Analisis ini berfokus pada hubungan dan pola yang ditemukan dalam dataset. Jadi,
 
 ## 4. Metodologi dan Proses Pengerjaan
 
-Pengerjaan proyek dibagi menjadi beberapa tahap sesuai dengan task yang telah ditentukan.
+Pengerjaan proyek dibagi menjadi beberapa tahap dengan pembagian part tugas per masing-masing anggota sesuai dengan task yang telah ditentukan.
 
 ### Task A — Pengumpulan dan Pemahaman Data
 
-Pada tahap pertama, kami membaca dataset menggunakan Python dan melakukan pemeriksaan awal untuk mengetahui ukuran data, tipe setiap variabel, serta isi dari masing-masing kolom.
+Pada tahap pertama, kami membaca dataset menggunakan Python dan melakukan pemeriksaan awal untuk mengetahui ukuran data, tipe setiap variabel, serta isi dari masing-masing kolom, kemudian memeriksa identitas data dan hubungan antarentitas untuk memahami bagaimana satu lagu dapat muncul pada beberapa playlist.
 
-Kami juga memeriksa identitas data dan hubungan antarentitas untuk memahami bagaimana satu lagu dapat muncul pada beberapa playlist.
-
-Selain itu, pada tahap ini dibuat beberapa hal berikut:
+Tahapan lain yang dilakukan pada task A:
 
 - Kamus data (*data dictionary*) untuk menjelaskan setiap variabel.
 - Penjelasan mengenai unit observasi dan kandidat kunci data.
